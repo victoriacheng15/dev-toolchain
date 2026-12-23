@@ -1,64 +1,52 @@
 # 🛠️ Dev Toolchain
 
-The **Dev Toolchain** is a portable library of standardized engineering skills and automation workflows for AI coding agents.
+Dev Toolchain is a collection of reusable skills for AI coding agents. Each skill captures how to handle a recurring engineering task, so you can reuse the same review checklist, test conventions, or decision template across projects.
 
-Built on the open `SKILL.md` specification, it replaces ad-hoc conversational prompting with declarative, deterministic execution rules. The toolchain enforces strict engineering hygiene across any LLM client: staging and commit discipline, immutable Architectural Decision Records (ADRs), table-driven unit test generation, and structured incident post-mortems.
+The skills follow the [Agent Skills specification](https://agentskills.io/specification). Open any linked `SKILL.md` to see what information the agent needs, what it checks, and what it produces.
 
----
+## Available skills
 
-## 🛠️ Available Skills
+### 📐 Architecture & planning
 
-The toolchain organizes skills across four core phases of the engineering lifecycle:
+| Skill | Purpose | Expected Output |
+| --- | --- | --- |
+| [`plan-gen`](plan-gen/SKILL.md) | Break a feature into sequential pull requests | `PLAN-[TASK].md` |
+| [`adr-gen`](adr-gen/SKILL.md) | Document a decision, alternatives, and trade-offs | Architecture decision record |
 
-### 📐 Architecture & Planning
+### 🧪 Quality & testing
 
-| Skill | Directory | Primary Purpose | Status |
-| :--- | :--- | :--- | :--- |
-| **ADR Generator** | [`adr-gen/`](adr-gen/SKILL.md) | Standardizes architectural pivots and trade-off matrices with immutable indexing. | **Active** |
-| **Plan Generator** | [`plan-gen/`](plan-gen/SKILL.md) | Scaffolds a local execution plan template to sequence PRs and prevent goal drift. | **Active** |
+| Skill | Purpose | Expected Output |
+| --- | --- | --- |
+| [`tests-gen`](tests-gen/SKILL.md) | Scaffold table-driven tests for Go, TypeScript, Python, or Rust | Unit test files |
+| [`fresh-eye`](fresh-eye/SKILL.md) | Check staged and unstaged changes for bugs and missing tests | Findings in the session |
 
-### 🧪 Quality & Testing
+### 🚀 Delivery & review
 
-| Skill | Directory | Primary Purpose | Status |
-| :--- | :--- | :--- | :--- |
-| **Code Review Auditor** | [`fresh-eye/`](fresh-eye/SKILL.md) | Performs pre-commit code quality, safety, and test coverage sanity audits on local diffs. | **Active** |
-| **Tests Generator** | [`tests-gen/`](tests-gen/SKILL.md) | Scaffolds language-specific, table-driven unit test suites without external AST dependencies. | **Active** |
+| Skill | Purpose | Expected Output |
+| --- | --- | --- |
+| [`prepare-commit`](prepare-commit/SKILL.md) | Check staging and draft a commit message | `commit.md` |
+| [`pr-review`](pr-review/SKILL.md) | Review a branch against its base and run build and test checks | PR review report |
+| [`work-log-gen`](work-log-gen/SKILL.md) | Track contributions, pull requests, and decisions | Updated work log |
 
-### 🚀 Delivery & Review
+### 🔍 Operations & incident response
 
-| Skill | Directory | Primary Purpose | Status |
-| :--- | :--- | :--- | :--- |
-| **Commit Prepper** | [`prepare-commit/`](prepare-commit/SKILL.md) | Enforces staging hygiene, repository state audits, and drafts semantic commit specs. | **Active** |
-| **PR Review & Verification** | [`pr-review/`](pr-review/SKILL.md) | Compares diffs against a base branch, verifies tests and builds, and drafts review reports. | **Active** |
-| **Work Log Generator** | [`work-log-gen/`](work-log-gen/SKILL.md) | Guides the incremental logging of engineering contributions, PRs, and architectural notes. | **Active** |
+| Skill | Purpose | Expected Output |
+| --- | --- | --- |
+| [`triage-gen`](triage-gen/SKILL.md) | Track reproduction steps, the fix, and verification | `issue-[num].md` |
+| [`rca-gen`](rca-gen/SKILL.md) | Document an incident timeline, causes, and preventive actions | Root cause analysis |
 
-### 🔍 Operations & Incident Triage
+## Example workflow
 
-| Skill | Directory | Primary Purpose | Status |
-| :--- | :--- | :--- | :--- |
-| **Issue Triage Generator** | [`triage-gen/`](triage-gen/SKILL.md) | Scaffolds local reproduction, fix, and verification tracking for upstream issues. | **Active** |
-| **RCA Generator** | [`rca-gen/`](rca-gen/SKILL.md) | Standardizes incident post-mortem documentation and timelines under `docs/incidents/`. | **Active** |
+Suppose issue #42 reports that a password reset link still works after it expires. You can use these prompts at different points in the investigation.
 
----
+### Reproduce the bug
 
-## 🔄 Orchestration Flow: Lifecycle of a Skill
+> Use `triage-gen` for issue #42. Record how to reproduce the failure and what should happen when the link expires.
 
-```text
-                  [ Code changes initiated ]
-                             │
-                             ▼
-              [ AI agent loads SKILL.md manual ]
-                             │
-                             ▼
-              [ Executes task constraints ]
-                             │
-                             ▼
-              [ Verification & Linting Gate ]
-                 │                       │
-              (Pass)                  (Fail)
-                 │                       │
-                 │                       ▼
-                 │                [ Fix & Retry ]
-                 ▼
-      [ Clean, compliant state ]
-```
+### Cover the boundary
+
+> Use `tests-gen` on the token validator. Add cases for one second before expiry, exactly at expiry, and one second after. The token should be invalid at expiry.
+
+### Review the fix
+
+> Use `fresh-eye` to check whether the fix matches those cases and whether the tests could fail intermittently because they depend on the system clock.
