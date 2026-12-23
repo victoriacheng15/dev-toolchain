@@ -39,14 +39,14 @@ The skills follow the [Agent Skills specification](https://agentskills.io/specif
 
 Suppose issue #42 reports that a password reset link still works after it expires. You can use these prompts at different points in the investigation.
 
-**Reproduce the bug**
+### Reproduce the bug
 
 > Use `triage-gen` for issue #42. Record how to reproduce the failure and what should happen when the link expires.
 
-**Cover the boundary**
+### Cover the boundary
 
 > Use `tests-gen` on the token validator. Add cases for one second before expiry, exactly at expiry, and one second after. The token should be invalid at expiry.
 
-**Review the fix**
+### Review the fix
 
 > Use `fresh-eye` to check whether the fix matches those cases and whether the tests could fail intermittently because they depend on the system clock.
